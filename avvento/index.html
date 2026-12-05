@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de Adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,800;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Idea: calendario de adviento en papel rosa pálido, ventanitas con tapa que se abre en 3D, guirnalda de luces arriba. */
+:root{
+  --paper:#fff6fa; --card:#ffffff; --ink:#4b3a57; --muted:#86738f;
+  --pink:#f7b6cf; --rasp:#d9457f; --mint:#bfe9d8; --lilac:#d3c4f3; --butter:#fde9a8; --sky:#bfdcf6; --pine:#2f6b57;
+  --shadow:rgba(120,70,110,.22);
+  --display:'Caveat','Segoe Print',cursive; --body:'Nunito',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{overflow-x:clip; max-width:100%}
+body{margin:0; background-color:var(--paper); color:var(--ink); font-family:var(--body); line-height:1.5; overflow-x:clip;
+  background-image:radial-gradient(#f2d6e3 1.3px, transparent 1.4px); background-size:24px 24px; -webkit-tap-highlight-color:transparent}
+button{font:inherit; color:inherit; cursor:pointer}
+button:focus-visible{outline:3px solid var(--rasp); outline-offset:3px}
+.snow{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.snow i{position:absolute; top:-20px; color:#fff; text-shadow:0 0 4px rgba(120,150,200,.55); animation:fall linear infinite; font-style:normal}
+@keyframes fall{to{transform:translate(var(--dx,20px),110vh) rotate(200deg)}}
+.garland{position:relative; height:52px; margin:0 -8px}
+.garland svg{position:absolute; inset:0; width:100%; height:100%}
+.garland .bulb{position:absolute; width:14px; height:18px; margin-left:-7px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.55; filter:none}50%{opacity:1; filter:drop-shadow(0 0 6px currentColor)}}
+main{position:relative; z-index:1; max-width:980px; margin:0 auto; padding:0 16px 60px}
+header{text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 0 22px}
+.kicker{font-weight:800; letter-spacing:.14em; text-transform:uppercase; font-size:.78rem; color:var(--muted)}
+h1{font-family:var(--display); font-weight:700; font-size:clamp(2.8rem,12vw,5.4rem); line-height:.9; margin:0}
+h1 em{font-style:normal; color:var(--rasp)}
+.lead{max-width:520px; margin:0; color:var(--muted)}
+.status{display:inline-flex; gap:8px; align-items:center; background:var(--butter); padding:8px 18px; font-weight:800; transform:rotate(-1.2deg); box-shadow:2px 4px 0 var(--shadow)}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px 14px}
+@media (min-width:640px){ .grid{grid-template-columns:repeat(4,1fr); gap:20px 18px} }
+@media (min-width:960px){ .grid{grid-template-columns:repeat(6,1fr)} }
+.door{position:relative; aspect-ratio:1/1.08; border:0; padding:0; background:none; perspective:700px; min-width:0}
+.door:nth-child(3n+1){transform:rotate(-1.4deg)} .door:nth-child(3n+2){transform:rotate(1.1deg)} .door:nth-child(3n){transform:rotate(-.5deg)}
+.door .back{position:absolute; inset:0; background:#fff; border-radius:8px; box-shadow:inset 0 0 0 3px var(--c); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center}
+.door .back b{font-family:var(--display); font-size:1.5rem; line-height:1}
+.door .back span{font-size:.72rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.door .back .ic{font-size:1.9rem; line-height:1}
+.door .flap{position:absolute; inset:0; border-radius:8px; background:var(--c); transform-origin:left center; transition:transform .8s cubic-bezier(.3,1.2,.4,1); backface-visibility:hidden;
+  display:grid; place-items:center; box-shadow:2px 4px 0 var(--shadow); border:3px solid rgba(255,255,255,.65)}
+.door .flap::after{content:""; position:absolute; inset:7px; border:2px dashed rgba(255,255,255,.85); border-radius:5px}
+.door .flap b{font-family:var(--display); font-size:clamp(2.3rem,10vw,3.4rem); line-height:1; position:relative; z-index:1; color:var(--ink)}
+.door .flap small{position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; z-index:1; color:var(--ink); opacity:.75}
+.door.open .flap{transform:rotateY(-118deg)}
+.door:not(.locked):not(.open):hover .flap{transform:rotateY(-24deg)}
+.door.locked .flap{filter:saturate(.45) brightness(1.04)}
+.door.locked .flap b{opacity:.55}
+.door.today .flap{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.045); box-shadow:0 0 0 6px rgba(217,69,127,.28), 2px 4px 0 var(--shadow)}}
+.door.shake{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}}
+.door:nth-child(6n+1){--c:var(--pink)} .door:nth-child(6n+2){--c:var(--mint)} .door:nth-child(6n+3){--c:var(--lilac)} .door:nth-child(6n+4){--c:var(--butter)} .door:nth-child(6n+5){--c:var(--sky)} .door:nth-child(6n){--c:#f9cdb8}
+.toast{position:fixed; left:50%; bottom:22px; translate:-50% 0; z-index:60; background:var(--ink); color:#fff; padding:10px 18px; border-radius:99px; font-weight:700; max-width:calc(100vw - 32px); text-align:center; opacity:0; pointer-events:none; transition:opacity .3s}
+.toast.on{opacity:1}
+.veil{position:fixed; inset:0; z-index:50; background:rgba(75,58,87,.5); display:none; align-items:flex-end; justify-content:center; padding:0}
+.veil.on{display:flex}
+@media (min-width:640px){ .veil{align-items:center; padding:20px} }
+.sheet{position:relative; width:100%; max-width:560px; max-height:92vh; max-height:92dvh; overflow:auto; background:var(--paper); padding:26px 22px 22px; border-radius:18px 18px 0 0; animation:up .5s cubic-bezier(.2,.9,.3,1.1); box-shadow:0 -6px 30px rgba(0,0,0,.2)}
+@media (min-width:640px){ .sheet{border-radius:12px} }
+@keyframes up{from{transform:translateY(60px); opacity:0}}
+.sheet .num{font-family:var(--display); font-size:1.5rem; color:var(--muted); line-height:1}
+.sheet .close{position:absolute; right:12px; top:10px; width:40px; height:40px; border-radius:50%; border:0; background:#fff; font-size:1.1rem; box-shadow:1px 2px 0 var(--shadow)}
+.src{display:inline-block; font-weight:800; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; padding:3px 12px; border-radius:99px; margin:4px 0 8px}
+.src.b{background:var(--sky)} .src.m{background:var(--mint)}
+.verse{margin:0; font-style:italic; font-size:1.12rem; line-height:1.45; font-weight:600}
+.ref{margin:6px 0 0; color:var(--muted); font-weight:800; font-size:.85rem}
+.love{margin:18px 0 0; font-family:var(--display); font-size:2rem; line-height:1.05; color:var(--rasp)}
+.note{position:relative; margin:22px 0 0; background:var(--butter); padding:16px 16px 14px; transform:rotate(-.8deg); box-shadow:2px 4px 0 var(--shadow)}
+.note::before{content:""; position:absolute; top:-10px; left:50%; width:66px; height:20px; margin-left:-33px; background:repeating-linear-gradient(45deg, rgba(247,182,207,.9) 0 8px, rgba(255,255,255,.6) 8px 16px); transform:rotate(3deg)}
+.note small{display:block; font-weight:800; letter-spacing:.1em; text-transform:uppercase; font-size:.68rem; color:#7a5a00}
+.note p{margin:2px 0 0; font-family:var(--display); font-size:1.65rem; line-height:1.1}
+.nav{display:flex; justify-content:space-between; gap:10px; margin-top:20px}
+.nav button{border:0; background:#fff; border-radius:99px; padding:8px 16px; font-weight:800; box-shadow:0 3px 0 var(--lilac)}
+.nav button:disabled{opacity:.35}
+.fine{margin:26px 0 0; text-align:center; font-size:.8rem; color:var(--muted)}
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001s !important; animation-iteration-count:1 !important; transition:none !important} .snow{display:none} }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="garland" id="garland" aria-hidden="true"><svg viewBox="0 0 300 52" preserveAspectRatio="none"></svg></div>
+  <header>
+    <span class="kicker">Samu &amp; Sofi · diciembre</span>
+    <h1>Calendario de <em>Adviento</em></h1>
+    <p class="lead">Veinticuatro ventanitas, una por día. Cada una trae un versículo, una frase para ti y una dedicatoria mía.</p>
+    <div class="status" id="status"></div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <p class="fine">Los versículos son traducciones libres de la Biblia y del Libro de Mormón.</p>
+</main>
+<div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-num"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+/* s: b = Biblia, m = Libro de Mormón. v = versículo (traducción libre), r = frase romántica, d = dedicatoria. Edita aquí lo que quieras. */
+var DAYS=[
+ {s:'b',ref:'Isaías 9:2',v:'El pueblo que andaba en tinieblas vio una gran luz.',r:'Tú fuiste esa luz que apareció cuando más la necesitaba.',d:'Hoy empieza diciembre y yo empiezo a contar los días hasta abrazarte.'},
+ {s:'m',ref:'2 Nefi 2:25',v:'Existimos para tener gozo.',r:'Y mi gozo, últimamente, tiene tu risa.',d:'Gracias por cada videollamada que me arregla el día.'},
+ {s:'b',ref:'Cantares 2:10-11',v:'Levántate, amor mío, y ven: porque ya pasó el invierno.',r:'Aunque afuera haga frío, contigo siempre es primavera.',d:'Me encanta que, cuando me llamas, se me olvida todo lo demás.'},
+ {s:'m',ref:'Mosiah 18:21',v:'Sus corazones estaban unidos en armonía y en amor el uno por el otro.',r:'Dos ciudades, un solo corazón.',d:'Nos separan 9.000 km, pero ya te llevo conmigo a todas partes.'},
+ {s:'b',ref:'Eclesiastés 4:9-10',v:'Mejores son dos que uno; porque si uno cae, el otro lo levanta.',r:'Contigo hasta los lunes saben mejor.',d:'Gracias por levantarme cada vez que el día se pone pesado.'},
+ {s:'m',ref:'Moroni 7:47',v:'La caridad es el amor puro de Cristo, y permanece para siempre.',r:'Así quiero lo nuestro: puro y para siempre.',d:'Ya pasamos los mil «te quiero» y no pienso parar.'},
+ {s:'b',ref:'Cantares 8:6',v:'Ponme como un sello sobre tu corazón, porque fuerte es el amor.',r:'Quédate ahí, en mi corazón, bien guardada.',d:'Si tuviera que elegir un sello para mis días, sería tu risa.'},
+ {s:'m',ref:'2 Nefi 1:15',v:'Estoy rodeado para siempre en los brazos de su amor.',r:'Así quiero sentirme siempre: en tus brazos.',d:'El 16 de marzo: arrunchaditos, sin piso y sin piña.'},
+ {s:'b',ref:'Cantares 8:7',v:'Las muchas aguas no podrán apagar el amor.',r:'Ni un océano ni seis horas de diferencia pueden con nosotros.',d:'Entre Bogotá y Torino hay un mundo entero, y aun así te siento cerquita.'},
+ {s:'m',ref:'Alma 37:37',v:'Aconséjate con el Señor en todo lo que hagas, y él te guiará para bien.',r:'Y si tengo que elegir camino, que sea siempre el que lleva a ti.',d:'Esta semana te pienso más que de costumbre. Y sí: es gracias a ti.'},
+ {s:'b',ref:'1 Corintios 13:4',v:'El amor es paciente y bondadoso.',r:'Contigo aprendí que esperar también puede ser bonito.',d:'Esperarte me enseñó paciencia, y cada llamada vale la espera.'},
+ {s:'m',ref:'Alma 7:24',v:'Tengan fe, esperanza y caridad, y siempre abundarán en buenas obras.',r:'Tengo fe en nosotros, esperanza en marzo y amor de sobra.',d:'Re ganas de verte. Re, re, re.'},
+ {s:'b',ref:'Rut 1:16',v:'Adonde tú vayas, iré yo.',r:'Ya sé a qué ciudad quiero ir primero.',d:'Si hay que cruzar el océano, lo cruzo: ya tengo hasta la fecha.'},
+ {s:'m',ref:'Mosiah 2:17',v:'Cuando están al servicio de los demás, solo están al servicio de su Dios.',r:'Cuidarte es mi forma favorita de dar gracias.',d:'Gracias por cuidarme a la distancia, con audios y mensajitos.'},
+ {s:'b',ref:'Salmo 118:24',v:'Este es el día que hizo el Señor: gocémonos y alegrémonos en él.',r:'Hoy es un buen día para decirte que te quiero.',d:'Te quiero. Ya perdí la cuenta de cuántas veces, y sigo contando.'},
+ {s:'m',ref:'Moroni 8:16',v:'El amor perfecto echa fuera todo temor.',r:'Contigo se me quita el miedo a la distancia.',d:'Ya pasé los 265 «te extraño», y cada uno se calma con tu voz.'},
+ {s:'b',ref:'Sofonías 3:17',v:'Se alegrará por ti con gozo; se regocijará por ti con cantos.',r:'Si el amor tuviera canción, la nuestra se canta desafinando.',d:'Me jalo, Desde que te tengo, Yellow… mi banda sonora eres tú.'},
+ {s:'m',ref:'Éter 12:4',v:'Quien cree en Dios puede esperar con seguridad un mundo mejor.',r:'Contigo imagino un mundo mejor, y empieza en marzo.',d:'Hoy te pienso, mañana te sueño y el 16 de marzo te abrazo.'},
+ {s:'b',ref:'Filipenses 1:3',v:'Doy gracias a mi Dios siempre que me acuerdo de ti.',r:'Cada vez que me acuerdo de ti, sonrío sin querer.',d:'Volví a mirar nuestro photobooth del 18/11 y no pude dejar de sonreír.'},
+ {s:'m',ref:'2 Nefi 31:20',v:'Sigan adelante con firmeza, con una esperanza luminosa y con amor.',r:'Sigamos adelante, de la mano, aunque sea por videollamada.',d:'Para esta Navidad solo pido una videollamada larga, sin mirar el reloj.'},
+ {s:'b',ref:'Mateo 5:14',v:'Ustedes son la luz del mundo.',r:'Sin saberlo, eres una de las estrellas más bonitas de mi cielo.',d:'Hoy es la noche más larga del año en Italia, y la ilumina tu recuerdo.'},
+ {s:'m',ref:'Moroni 7:46',v:'La caridad nunca deja de ser.',r:'Mi cariño por ti, igual: no se acaba.',d:'Todo cambia, pero esto no: me haces bien.'},
+ {s:'b',ref:'Lucas 2:10',v:'No tengan miedo: les traigo buenas noticias de gran alegría.',r:'Mi mejor noticia del año fue una llamada.',d:'Hoy se cumplen 80 días desde la llamada que me cambió la vida.'},
+ {s:'m',ref:'3 Nefi 1:13',v:'Alza tu cabeza y ten buen ánimo, porque esta noche se dará la señal.',r:'Que esta noche te llegue una señal: estoy pensando en ti.',d:'Feliz Nochebuena, mi amor. Mi regalo ya lo tengo: tú. El otro llega el 16 de marzo.'}
+];
+var ICONS=['⭐','🎁','🕯️','❄️','🔔','🍪','🧦','🎄','☃️','💌','🦌','🍬','🌟','🎶','🧣','🍫','🪄','🎀','☕','🛷','🌙','🍊','👼','🕊️'];
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s){return document.querySelector(s)}
+function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
+
+/* día de hoy: 0 = aún no empieza, 24 = ya terminó. #todo abre todas; #dia12 simula el día 12. */
+function today(){
+  var h=location.hash, m=/^#dia(\d{1,2})$/.exec(h);
+  if(h==='#todo') return 24; if(m) return Math.min(24,+m[1]);
+  var n=new Date(), a=new Date(2026,11,1), b=new Date(2026,11,25);
+  if(n<a) return 0; if(n>=b) return 24; return n.getDate();
+}
+var TODAY=today(), opened={};
+try{ opened=JSON.parse(store('adviento')||'{}'); }catch(e){}
+var grid=$('#grid'), veil=$('#veil'), sheet=$('#sheet'), toastEl=$('#toast'), cur=0, tt;
+
+/* sonido suave */
+var AC=null;
+function blip(f,d){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); var o=AC.createOscillator(),g=AC.createGain(); o.type='sine'; o.frequency.value=f;
+  g.gain.setValueAtTime(.001,AC.currentTime); g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+.01); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.2)); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+(d||.2)+.02);}catch(e){} }
+function toast(t){ toastEl.textContent=t; toastEl.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){ toastEl.classList.remove('on'); },2200); }
+
+function status(){
+  var open=Object.keys(opened).length, avail=Math.min(TODAY,24), s=$('#status');
+  if(TODAY===0) s.textContent='Empieza el 1 de diciembre';
+  else if(TODAY>=24 && new Date()>=new Date(2026,11,25)) s.textContent='¡Feliz Navidad! 24 ventanitas abiertas';
+  else s.textContent='Hoy es '+TODAY+' de diciembre · '+avail+' disponibles · '+(24-avail)+' por venir';
+}
+
+function build(){
+  DAYS.forEach(function(d,i){
+    var n=i+1, b=document.createElement('button'); b.type='button'; b.className='door';
+    var locked=n>TODAY; if(locked) b.classList.add('locked'); if(n===TODAY) b.classList.add('today'); if(opened[n]) b.classList.add('open');
+    b.setAttribute('aria-label', locked?('Ventanita '+n+', se abre el '+n+' de diciembre'):('Abrir ventanita '+n));
+    b.innerHTML='<div class="back"><span class="ic">'+ICONS[i]+'</span><b>'+n+'</b><span>ver de nuevo</span></div><div class="flap"><b>'+n+'</b><small>'+(locked?'🔒 pronto':(n===TODAY?'hoy':'ábreme'))+'</small></div>';
+    b.addEventListener('click',function(){ pick(n,b); });
+    grid.appendChild(b);
+  });
+}
+function pick(n,b){
+  if(n>TODAY){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); blip(200,.25); toast('Esta ventanita se abre el '+n+' de diciembre 🔒'); return; }
+  if(b.classList.contains('open')){ show(n); return; }
+  b.classList.add('open'); opened[n]=1; store('adviento',JSON.stringify(opened)); blip(660,.2);
+  setTimeout(function(){ show(n); }, reduce?0:650);
+}
+function show(n){
+  cur=n; var d=DAYS[n-1];
+  sheet.innerHTML='<button class="close" id="sh-x" type="button" aria-label="Cerrar">✕</button><div class="num" id="sh-num">Diciembre · día '+n+'</div>'+
+   '<span class="src '+d.s+'">'+(d.s==='b'?'Biblia':'Libro de Mormón')+'</span><p class="verse"></p><p class="ref"></p><p class="love"></p>'+
+   '<div class="note"><small>De mi parte</small><p></p></div><div class="nav"><button type="button" id="sh-p">← Anterior</button><button type="button" id="sh-n">Siguiente →</button></div>';
+  sheet.querySelector('.verse').textContent='«'+d.v+'»'; sheet.querySelector('.ref').textContent=d.ref;
+  sheet.querySelector('.love').textContent=d.r; sheet.querySelector('.note p').textContent=d.d;
+  $('#sh-x').addEventListener('click',close);
+  $('#sh-p').disabled=!(n>1&&opened[n-1]||n>1&&n-1<=TODAY); $('#sh-n').disabled=!(n<24&&n+1<=TODAY);
+  $('#sh-p').addEventListener('click',function(){ go(n-1); }); $('#sh-n').addEventListener('click',function(){ go(n+1); });
+  veil.classList.add('on'); sheet.scrollTop=0; $('#sh-x').focus();
+}
+function go(n){ if(n<1||n>24||n>TODAY) return; var b=grid.children[n-1]; if(!opened[n]){ opened[n]=1; store('adviento',JSON.stringify(opened)); b.classList.add('open'); } show(n); blip(560,.12); }
+function close(){ veil.classList.remove('on'); var b=grid.children[cur-1]; if(b) b.focus(); }
+veil.addEventListener('click',function(e){ if(e.target===veil) close(); });
+document.addEventListener('keydown',function(e){ if(!veil.classList.contains('on')) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+window.addEventListener('hashchange',function(){ location.reload(); });
+
+/* guirnalda de luces */
+(function(){
+  var g=$('#garland'), cols=['#f7b6cf','#fde9a8','#bfe9d8','#d3c4f3','#bfdcf6'], N=16, path='M0,4 ';
+  var swags=4, w=300/swags; for(var s=0;s<swags;s++){ path+='Q'+(s*w+w/2)+',34 '+((s+1)*w)+',4 '; }
+  var svg=g.querySelector('svg'); svg.innerHTML='<path d="'+path+'" fill="none" stroke="#86738f" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+  for(var i=0;i<N;i++){
+    var t=(i+.5)/N, seg=Math.min(swags-1,Math.floor(t*swags)), u=t*swags-seg;
+    var y=4*(1-u)*(1-u)+2*34*u*(1-u)+4*u*u, bulb=document.createElement('i'); bulb.className='bulb';
+    bulb.style.left=(t*100)+'%'; bulb.style.top=(y/52*100)+'%'; bulb.style.background=cols[i%cols.length]; bulb.style.color=cols[i%cols.length]; bulb.style.animationDelay=(-i*.3)+'s'; g.appendChild(bulb);
+  }
+})();
+/* nieve */
+(function(){ if(reduce) return; var s=$('#snow'); for(var i=0;i<24;i++){ var f=document.createElement('i'); f.textContent=i%3?'❄':'•'; f.style.left=(Math.random()*100)+'%'; f.style.fontSize=(8+Math.random()*12)+'px';
+  f.style.animationDuration=(9+Math.random()*10)+'s'; f.style.animationDelay=(-Math.random()*14)+'s'; f.style.setProperty('--dx',(Math.random()*80-40)+'px'); f.style.opacity=.5+Math.random()*.5; s.appendChild(f); } })();
+build(); status();
+})();
+</script>
+</body>
+</html>
