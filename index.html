@@ -64,6 +64,7 @@ main{max-width:980px; margin:0 auto; padding:12px 16px 80px; display:flex; flex-
 .topnav{position:sticky; top:0; z-index:20; display:flex; gap:8px; overflow-x:auto; padding:10px 16px; margin:0 -16px; background:linear-gradient(var(--paper) 70%, transparent); scrollbar-width:none}
 .topnav::-webkit-scrollbar{display:none}
 .topnav button{flex:none; border:0; background:#fff; border-radius:99px; padding:6px 14px; font-weight:800; font-size:.85rem; box-shadow:1px 2px 0 var(--shadow)}
+.navadv{flex:none; background:var(--pink); color:var(--ink); text-decoration:none; border-radius:99px; padding:6px 14px; font-weight:800; font-size:.85rem; box-shadow:1px 2px 0 var(--shadow)}
 .topnav button:hover{background:var(--butter)}
 .hero{text-align:center; padding-top:18px; display:flex; flex-direction:column; align-items:center; gap:10px}
 .hero .kicker{font-weight:800; letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; color:var(--muted)}
@@ -325,7 +326,7 @@ main > section .sec-title{align-self:flex-start}
   <button class="next" id="next" type="button"><span id="next-t">Siguiente</span> <span class="ar" aria-hidden="true">↓</span></button>
   <div class="now" id="now"><div class="mini" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><small id="now-l">Ahora suena</small><b id="now-t">Yellow</b><span class="a" id="now-a">Coldplay</span><em id="now-s"></em></div></div>
   <nav class="topnav" aria-label="Secciones">
-    <button data-go="s-tiempo">Tiempo</button><button data-go="s-cuenta">16 de marzo</button><button data-go="s-amor">Te quiero</button><button data-go="s-musica">Canciones</button>
+    <a class="navadv" href="avvento/">🎄 Adviento</a><button data-go="s-tiempo">Tiempo</button><button data-go="s-cuenta">16 de marzo</button><button data-go="s-amor">Te quiero</button><button data-go="s-musica">Canciones</button>
     <button data-go="s-mapa">Mapa</button><button data-go="s-quiz">Quiz</button><button data-go="s-juego">Juego</button><button data-go="s-vales">Vales</button>
     <button data-go="s-fotos">Fotos</button><button data-go="s-carta">Carta</button>
   </nav>
