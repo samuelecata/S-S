@@ -280,6 +280,15 @@ main > section .sec-title{align-self:flex-start}
 
 @media (max-width:480px){ .pad{grid-template-columns:repeat(3,64px)} .pad button{width:64px; height:54px} .slot{width:48px; height:62px} .slot-labels span{width:112px} .letter{font-size:1.5rem; padding:24px 18px} }
 @media (prefers-reduced-motion:reduce){ *{animation-duration:.001s !important; animation-iteration-count:1 !important; transition:none !important} html{scroll-behavior:auto} }
+
+.adv{display:flex; align-items:center; gap:12px; margin:14px auto 4px; max-width:420px; padding:12px 18px; background:var(--pink); color:var(--ink); text-decoration:none; border-radius:14px; box-shadow:2px 4px 0 var(--shadow,rgba(120,70,110,.22)); border:2px dashed #fff; transform:rotate(-1deg); animation:advp 2.2s ease-in-out infinite; text-align:left}
+.adv .ai{font-size:2rem; line-height:1}
+.adv small{display:block; font-weight:800; letter-spacing:.1em; text-transform:uppercase; font-size:.66rem; color:var(--ink)}
+.adv b{display:block; font-family:"Caveat",cursive; font-size:1.6rem; line-height:1; color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.12)}
+.adv .go{margin-left:auto; font-weight:800; font-size:1.3rem}
+@keyframes advp{50%{transform:rotate(-1deg) scale(1.035)}}
+.adv:focus-visible{outline:3px solid var(--rasp); outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.adv{animation:none}}
 </style>
 </head>
 <body>
@@ -325,6 +334,7 @@ main > section .sec-title{align-self:flex-start}
     <span class="kicker">4 de octubre · 19:48</span>
     <h2>50 días <em>y</em> contando</h2>
     <div class="names">Samu &amp; Sofi</div>
+    <a class="adv" href="avvento/"><span class="ai" aria-hidden="true">🎄</span><span><small>Nuevo · diciembre</small><b>Calendario de Adviento</b></span><span class="go" aria-hidden="true">→</span></a>
     <div class="yel tape"><small>La canción que suena es Yellow · Coldplay</small><b>Yellow, yellow, como tú 💛</b><i class="tw t1">✨</i><i class="tw t2">⭐</i><i class="tw t3">✨</i></div>
     <div class="clock" aria-live="off">
       <div><b id="c-d">0</b><span>días</span></div>
